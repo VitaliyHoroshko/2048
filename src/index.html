@@ -7,6 +7,8 @@
       content="width=device-width, initial-scale=1.0"
     />
     <title>2048</title>
+    <link rel="icon" type="image/png"
+      href="./images/favicon.png" />
     <link
       rel="stylesheet"
       href="./styles/main.scss"
@@ -25,37 +27,32 @@
         </div>
       </div>
 
-      <table class="game-field">
-        <tbody>
-          <tr class="field-row">
-            <td class="field-cell"></td>
-            <td class="field-cell"></td>
-            <td class="field-cell"></td>
-            <td class="field-cell"></td>
-          </tr>
+      <div class="board">
+        <div class="board__background">
+          <div class="board__cell"></div>
+          <div class="board__cell"></div>
+          <div class="board__cell"></div>
+          <div class="board__cell"></div>
 
-          <tr class="field-row">
-            <td class="field-cell"></td>
-            <td class="field-cell"></td>
-            <td class="field-cell"></td>
-            <td class="field-cell"></td>
-          </tr>
+          <div class="board__cell"></div>
+          <div class="board__cell"></div>
+          <div class="board__cell"></div>
+          <div class="board__cell"></div>
 
-          <tr class="field-row">
-            <td class="field-cell"></td>
-            <td class="field-cell"></td>
-            <td class="field-cell"></td>
-            <td class="field-cell"></td>
-          </tr>
+          <div class="board__cell"></div>
+          <div class="board__cell"></div>
+          <div class="board__cell"></div>
+          <div class="board__cell"></div>
 
-          <tr class="field-row">
-            <td class="field-cell"></td>
-            <td class="field-cell"></td>
-            <td class="field-cell"></td>
-            <td class="field-cell"></td>
-          </tr>
-        </tbody>
-      </table>
+          <div class="board__cell"></div>
+          <div class="board__cell"></div>
+          <div class="board__cell"></div>
+          <div class="board__cell"></div>
+        </div>
+
+        <div class="board__tiles">
+        </div>
+      </div>
 
       <div class="message-container">
         <p class="message message-lose hidden">You lose! Restart the game?</p>

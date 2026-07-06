@@ -1,14 +1,22 @@
-'use strict';
+/* eslint-disable indent */
+/* eslint-disable function-paren-newline */
+"use strict";
 
 class Game {
   constructor(initialState) {
+    this.tileCounter = 0;
+
     this.initialState = initialState
-      ? initialState.map((row) => row.slice())
+      ? initialState.map((row) =>
+          row.map((v) =>
+            v !== 0 ? { value: v, id: this.tileCounter++, merged: false } : 0,
+          ),
+        )
       : Game.createEmptyState();
 
     this.state = this.initialState.map((row) => row.slice());
     this.score = 0;
-    this.status = 'idle';
+    this.status = "idle";
   }
 
   getState() {
@@ -24,11 +32,11 @@ class Game {
   }
 
   start() {
-    if (this.status !== 'idle') {
+    if (this.status !== "idle") {
       return;
     }
 
-    this.status = 'playing';
+    this.status = "playing";
 
     if (this.isBoardEmpty()) {
       this.addRandomTile();
@@ -37,39 +45,42 @@ class Game {
   }
 
   restart() {
-    this.state = this.initialState.map((row) => row.slice());
+    this.tileCounter = 0;
+    this.state = Game.createEmptyState();
     this.score = 0;
-    this.status = 'idle';
+    this.status = "idle";
   }
 
   moveLeft() {
-    return this.makeMove('left');
+    return this.makeMove("left");
   }
 
   moveRight() {
-    return this.makeMove('right');
+    return this.makeMove("right");
   }
 
   moveUp() {
-    return this.makeMove('up');
+    return this.makeMove("up");
   }
 
   moveDown() {
-    return this.makeMove('down');
+    return this.makeMove("down");
   }
 
   makeMove(direction) {
-    if (this.status !== 'playing') {
+    if (this.status !== "playing") {
       return false;
     }
 
+    this.clearMergeFlags();
+
     let result;
 
-    if (direction === 'left') {
+    if (direction === "left") {
       result = this.moveLeftOnState(this.state);
-    } else if (direction === 'right') {
+    } else if (direction === "right") {
       result = this.moveRightOnState(this.state);
-    } else if (direction === 'up') {
+    } else if (direction === "up") {
       const t = Game.transpose(this.state);
       const moved = this.moveLeftOnState(t);
 
@@ -78,7 +89,7 @@ class Game {
         scoreDelta: moved.scoreDelta,
         changed: moved.changed,
       };
-    } else if (direction === 'down') {
+    } else if (direction === "down") {
       const t = Game.transpose(this.state);
       const moved = this.moveRightOnState(t);
 
@@ -99,7 +110,7 @@ class Game {
     this.score += result.scoreDelta;
 
     if (this.has2048()) {
-      this.status = 'win';
+      this.status = "win";
 
       return true;
     }
@@ -107,10 +118,20 @@ class Game {
     this.addRandomTile();
 
     if (!this.hasAnyMoves()) {
-      this.status = 'lose';
+      this.status = "lose";
     }
 
     return true;
+  }
+
+  clearMergeFlags() {
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (this.state[r][c] !== 0) {
+          this.state[r][c].merged = false;
+        }
+      }
+    }
   }
 
   moveLeftOnState(state) {
@@ -118,7 +139,7 @@ class Game {
     let changed = false;
 
     const newState = state.map((row) => {
-      const res = Game.slideRowLeft(row);
+      const res = this.slideRowLeft(row);
 
       scoreDelta += res.score;
 
@@ -138,12 +159,22 @@ class Game {
 
     const newState = state.map((row) => {
       const reversed = row.slice().reverse();
-      const res = Game.slideRowLeft(reversed);
+      const res = this.slideRowLeft(reversed);
 
       scoreDelta += res.score;
 
       const finalRow = res.row.slice().reverse();
-      const rowChanged = !row.every((v, i) => v === finalRow[i]);
+      const rowChanged = !row.every((v, i) => {
+        if (v === 0 && finalRow[i] === 0) {
+          return true;
+        }
+
+        if (v === 0 || finalRow[i] === 0) {
+          return false;
+        }
+
+        return v.id === finalRow[i].id && v.value === finalRow[i].value;
+      });
 
       if (rowChanged) {
         changed = true;
@@ -167,7 +198,11 @@ class Game {
 
     const value = Math.random() < 0.9 ? 2 : 4;
 
-    this.state[cell.row][cell.col] = value;
+    this.state[cell.row][cell.col] = {
+      value,
+      id: this.tileCounter++,
+      merged: false,
+    };
   }
 
   getEmptyCells() {
@@ -187,7 +222,7 @@ class Game {
   has2048() {
     for (let r = 0; r < 4; r++) {
       for (let c = 0; c < 4; c++) {
-        if (this.state[r][c] === 2048) {
+        if (this.state[r][c] !== 0 && this.state[r][c].value === 2048) {
           return true;
         }
       }
@@ -215,13 +250,13 @@ class Game {
 
     for (let r = 0; r < 4; r++) {
       for (let c = 0; c < 4; c++) {
-        const v = this.state[r][c];
+        const v = this.state[r][c].value;
 
-        if (c + 1 < 4 && this.state[r][c + 1] === v) {
+        if (c + 1 < 4 && this.state[r][c + 1].value === v) {
           return true;
         }
 
-        if (r + 1 < 4 && this.state[r + 1][c] === v) {
+        if (r + 1 < 4 && this.state[r + 1][c].value === v) {
           return true;
         }
       }
@@ -246,15 +281,16 @@ class Game {
     return res;
   }
 
-  static slideRowLeft(row) {
+  slideRowLeft(row) {
     let score = 0;
 
     let nums = row.filter((v) => v !== 0);
 
     for (let i = 0; i < nums.length - 1; i++) {
-      if (nums[i] === nums[i + 1]) {
-        nums[i] *= 2;
-        score += nums[i];
+      if (nums[i].value === nums[i + 1].value) {
+        nums[i].value *= 2;
+        nums[i].merged = true;
+        score += nums[i].value;
         nums[i + 1] = 0;
         i++;
       }
@@ -266,7 +302,17 @@ class Game {
       nums.push(0);
     }
 
-    const changed = !row.every((v, idx) => v === nums[idx]);
+    const changed = !row.every((v, idx) => {
+      if (v === 0 && nums[idx] === 0) {
+        return true;
+      }
+
+      if (v === 0 || nums[idx] === 0) {
+        return false;
+      }
+
+      return v.id === nums[idx].id && v.value === nums[idx].value;
+    });
 
     return { row: nums, score, changed };
   }
